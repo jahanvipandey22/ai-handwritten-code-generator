@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>AI Handwritten Code Generator</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f6f9;
+padding:40px;
+}
+
+.container{
+width:600px;
+margin:auto;
+background:white;
+padding:30px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+button{
+padding:10px 15px;
+background:#007bff;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+pre{
+background:black;
+color:#0f0;
+padding:15px;
+border-radius:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>AI Handwritten Code Generator</h2>
+
+<input type="file" id="imageInput">
+
+<br><br>
+
+<select id="language">
+<option value="java">Java</option>
+<option value="python">Python</option>
+<option value="cpp">C++</option>
+</select>
+
+<br><br>
+
+<button onclick="uploadImage()">Generate Code</button>
+
+<h3>Extracted Text</h3>
+<pre id="textResult"></pre>
+
+<h3>Generated Code</h3>
+<pre id="codeResult"></pre>
+
+<br>
+
+<button onclick="copyCode()">Copy Code</button>
+<button onclick="downloadCode()">Download Code</button>
+
+</div>
+
+<script>
+
+async function uploadImage(){
+
+const fileInput=document.getElementById("imageInput");
+
+if(fileInput.files.length===0){
+alert("Select image first");
+return;
+}
+
+document.getElementById("textResult").innerText="Processing image...";
+document.getElementById("codeResult").innerText="";
+
+const formData=new FormData();
+
+formData.append("image",fileInput.files[0]);
+
+const language=document.getElementById("language").value;
+
+formData.append("language",language);
+
+const response=await fetch("/upload-image",{
+method:"POST",
+body:formData
+});
+
+const data=await response.json();
+
+document.getElementById("textResult").innerText=data.text;
+document.getElementById("codeResult").innerText=data.code;
+
+}
+
+function copyCode(){
+
+const code=document.getElementById("codeResult").innerText;
+
+navigator.clipboard.writeText(code);
+
+alert("Code copied!");
+
+}
+
+function downloadCode(){
+
+const code=document.getElementById("codeResult").innerText;
+
+const blob=new Blob([code],{type:"text/plain"});
+
+const link=document.createElement("a");
+
+link.href=URL.createObjectURL(blob);
+
+link.download="generated_code.txt";
+
+link.click();
+
+}
+
+</script>
+
+</body>
+</html>
